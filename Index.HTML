@@ -1,0 +1,1280 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magnified Healing - Experiencia Inmersiva</title>
+    <style>
+        :root {
+            --bg-light: #f9f7f2;
+            --text-light: #333;
+            --bg-dark: #1a1a2e;
+            --text-dark: #e6e6e6;
+            --accent: #9d4edd;
+            --secondary: #4361ee;
+            --tertiary: #4cc9f0;
+            --lavender: #e2c2ff;
+            --success: #4ade80;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body.dark-mode {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px solid var(--accent);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .theme-toggle, .menu-toggle, .music-toggle {
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .menu-toggle {
+            background: var(--tertiary);
+            color: white;
+        }
+
+        .music-toggle {
+            background: var(--accent);
+            color: white;
+        }
+
+        .music-toggle.playing {
+            background: var(--success);
+        }
+
+        .menu {
+            background: var(--bg-light);
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 80%;
+            height: 100vh;
+            padding: 20px;
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.2);
+            transition: left 0.3s ease;
+        }
+
+        .dark-mode .menu {
+            background: var(--bg-dark);
+        }
+
+        .menu.active {
+            left: 0;
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            margin-bottom: 20px;
+            align-self: flex-end;
+        }
+
+        .dark-mode .close-menu {
+            color: var(--text-dark);
+        }
+
+        .menu ul {
+            list-style: none;
+        }
+
+        .menu li {
+            margin-bottom: 10px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 10px 15px;
+            background: var(--lavender);
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: transform 0.2s;
+        }
+
+        .dark-mode .menu a {
+            background: #2d2d44;
+            color: var(--text-dark);
+        }
+
+        .menu a:hover {
+            transform: translateX(5px);
+            background: var(--accent);
+            color: white;
+        }
+
+        .content {
+            padding: 20px 0;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .dark-mode .section {
+            background: rgba(30,30,50,0.7);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--tertiary);
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: "📖";
+            font-size: 1.5rem;
+        }
+
+        p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-align: justify;
+            line-height: 1.8;
+            text-indent: 0.5rem;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .play-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .play-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .play-btn.playing {
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: translateY(-2px) scale(1); }
+            50% { transform: translateY(-2px) scale(1.05); }
+            100% { transform: translateY(-2px) scale(1); }
+        }
+
+        .progress-container {
+            flex: 1;
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            min-width: 150px;
+        }
+
+        .dark-mode .progress-container {
+            background: #444;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--tertiary);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .time-display {
+            font-size: 0.9rem;
+            min-width: 80px;
+            text-align: right;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: var(--tertiary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            border-top: 1px solid var(--lavender);
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Audio visualizer for background music */
+        .music-visualizer {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 2px;
+            z-index: 100;
+        }
+
+        .music-bar {
+            width: 4px;
+            height: 0;
+            background: var(--accent);
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+
+        .dark-mode .music-bar {
+            background: var(--tertiary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 10px 0;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .controls {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            p {
+                font-size: 1rem;
+                text-indent: 0;
+            }
+            
+            .audio-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .progress-container {
+                min-width: 100%;
+            }
+            
+            .music-visualizer {
+                bottom: 80px;
+                right: 10px;
+            }
+        }
+
+        /* Icons using Unicode characters */
+        .icon {
+            display: inline-block;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">✨</span>
+                <span>Magnified Healing</span>
+            </div>
+            <div class="controls">
+                <button class="theme-toggle" id="themeToggle">
+                    <span class="icon">🌙</span>
+                    <span>Modo Oscuro</span>
+                </button>
+                <button class="menu-toggle" id="menuToggle">
+                    <span class="icon">☰</span>
+                    <span>Menú</span>
+                </button>
+                <button class="music-toggle" id="musicToggle">
+                    <span class="icon">🎵</span>
+                    <span>Música Off</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="menu" id="menu">
+            <button class="close-menu" id="closeMenu">✕</button>
+            <ul>
+                <li><a href="#introduccion" data-section="introduccion">Introducción y origen del método</a></li>
+                <li><a href="#jerarquia" data-section="jerarquia">Jerarquía espiritual y llama trina</a></li>
+                <li><a href="#chakras" data-section="chakras">Chakras y canal de luz</a></li>
+                <li><a href="#karma" data-section="karma">Karma y ascensión</a></li>
+                <li><a href="#meditacion" data-section="meditacion">Meditación para adquirir energía magnificada</a></li>
+                <li><a href="#alineamiento" data-section="alineamiento">Alineamiento de centros espirituales y canal de luz</a></li>
+                <li><a href="#energia-manos" data-section="energia-manos">Incremento de energía en las manos</a></li>
+                <li><a href="#autosanacion" data-section="autosanacion">Autosanación y sanación de otros</a></li>
+                <li><a href="#sistema-nervioso" data-section="sistema-nervioso">Sensibilización y conexión del sistema nervioso</a></li>
+                <li><a href="#cuerpo-columna" data-section="cuerpo-columna">Exploración del cuerpo y estimulación del calcio en la columna vertebral</a></li>
+                <li><a href="#sanacion-tierra" data-section="sanacion-tierra">Sanación de la Tierra</a></li>
+                <li><a href="#karma-llama" data-section="karma-llama">Sanación del karma y expansión de la llama trina</a></li>
+                <li><a href="#ascension" data-section="ascension">Preparación para la ascensión</a></li>
+                <li><a href="#iniciacion" data-section="iniciacion">Iniciación espiritual</a></li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <!-- Introducción -->
+            <section id="introduccion" class="section active">
+                <h2>Introducción y origen del método</h2>
+                <p>Magnified Healing (Energía Magnificada del Altísimo Dios del Universo) es un método de armonización introducido por primera vez el 12 de Agosto de 1983, mediante la Amada Maestra Kwan Yin. En ese momento, ella explicó que esta curación era practicada solamente por los Maestros Ascendidos en las dimensiones más elevadas, para asistirse a sí mismos, a los Maestros, a la Tierra y a la humanidad, bajo especial dispensación divina.</p>
+                <p>Fue presentada entonces, como una curación solamente para nosotros mismos y para otros, y según nuestro conocimiento, no ha sido usada activamente desde aquel tiempo. En la primavera de 1992, Kuan Yin, a través de estímulo e inspiración, pidió que esta armonización sea reintroducida y expandida para incluir la sanación de la Tierra, la sanación del Karma y la preparación para la Ascensión.</p>
+                <p>La energía sanadora es producida y magnificada por el Altísimo Dios del Universo. Comenzando por donde usted está y haciendo conexión con los niveles más elevados de conciencia, esta energía fluye a través de todos los centros espirituales, alineando, animando y vivificando los chakras hacia las más altas vibraciones.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="introduccion">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="introduccion">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" disabled>
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="jerarquia">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Jerarquía espiritual y llama trina -->
+            <section id="jerarquia" class="section">
+                <h2>Jerarquía espiritual y llama trina</h2>
+                <p>La jerarquía espiritual: Llamaremos así, a la Gran fraternidad de Maestros Ascendidos, que ya han culminado su experiencia en la tierra, pero que siguen asistiendo a la humanidad desde la 5° a 9° dimensión, inspirando y asistiéndonos como ejemplo de lo que debemos aspirar, y lo que podemos llegar a Ser, en los siguientes planos de la existencia donde ellos están. La Amada Maestra Kwan Yin pertenece a este grupo (es la portadora de la Misericordia Divina). A este grupo de Grandes Maestros los metafísicos los llaman la Hermandad Blanca, los católicos los llaman Santos, en oriente se los conoce como Bodhisatwas. Sirven desde diferentes rayos de la creación. La Amada Kwan Yin sirve desde el 7° rayo, el rayo violeta, a cargo del Amado Maestro Saint Germain, junto con el Arcángel Zadkiel y sus complementos.</p>
+                <p>La llama triple: Es el Fuego Sagrado del Espíritu, que llevamos en el corazón, consta de tres energías (a imagen y semejanza del Padre): LA VOLUNTAD DIVINA (llama azul), LA SABIDURÍA DIVINA (llama dorada), EL AMOR DIVINO (llama rosa). También son conocidas en forma de rayos (azul, dorado y rosa), como los que se ven en la imagen de Jesús Misericordioso.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="jerarquia">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="jerarquia">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="introduccion">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="chakras">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Chakras y canal de luz -->
+            <section id="chakras" class="section">
+                <h2>Chakras y canal de luz</h2>
+                <p>Los chakras: Son vórtices por donde la energía vital ingresa a nuestro Ser, y circula entre meridianos o vías, que los recorren distribuyendo la energía por todo el cuerpo. Hay siete de estos chakras que son los más importantes a nivel físico y espiritual, ya que su función está directamente ligada a glándulas y órganos vitales. Estos siete chakras están ubicados desde la coronilla hasta la base de la columna. Sus funciones etéricas son desde conectarnos a través de una especie de cordón umbilical, con la madre tierra, hasta abrir las puertas del Cielo y permitir que la energía superior descienda sobre nosotros, conectándonos con la Gran Fuente de la Creación.</p>
+                <p>El Canal de Luz es la conexión interna entre el ALTÍSIMO DIOS DEL UNIVERSO y la Tierra. Es importante para el proceso de limpieza individual y se usa como un transmisor de energías en nuestro interior.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="chakras">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="chakras">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="jerarquia">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="karma">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Karma y ascensión -->
+            <section id="karma" class="section">
+                <h2>Karma y ascensión</h2>
+                <p>El karma: Es la ley universal de causa y efecto... es el fruto de nuestras acciones. Nuestra vida actual es una consecuencia de nuestras acciones pasadas. Con nuestros actos de hoy generamos lo que la vida nos devolverá mañana... Nadie puede volver el tiempo atrás, pero sí modificar lo que la vida nos devolverá sanando nuestro karma, trabajando para disolver aquellos errores o actitudes negativas dentro nuestro... modificando hoy la causa, se modifica el efecto del mañana.</p>
+                <p>"Eres lo que pensaste... hoy crea lo que quieras Ser".</p>
+                <p>La Ascensión: Es nuestro próximo paso en la evolución humana y planetaria, es lograr la trascendencia de las limitaciones del mundo material, e iniciar el viaje de vuelta a casa, a Dios-sa Creador, todo aquello que es Fuente. La ascensión es el proceso de regresar graduados de la experiencia humana vivida en la tierra, nuestro hogar-escuela.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="karma">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="karma">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="chakras">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="meditacion">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Meditación para adquirir energía magnificada -->
+            <section id="meditacion" class="section">
+                <h2>Meditación para adquirir energía magnificada</h2>
+                <p>Respire profundamente unas cuantas veces. Tome conciencia de la respiración que recorre el sistema físico, y relájese a medida que libera las tensiones. Cuando esté totalmente relajado y la respiración sea suave y tranquila, conviértase en un ser muy pequeño. Tan pequeño que puede introducirse en su propio cuerpo, dentro del corazón.</p>
+                <p>En la primera cámara del corazón, observe la luz que lo rodea. Escuche el sonido de los latidos del corazón y experimente ese movimiento, como una danza. Muy suavemente, diríjase hacia el centro del corazón, donde se encuentra la Llama Trina. Esta llama tiene un lado rosado, el otro azul y el centro dorado. Continúe adentrándose en esta llama luminosa y permanezca en ella. Sienta cómo su ser se va transformando, en las mismas cualidades de la llama del corazón. Sienta cómo se convierte en amor, amor divino; sienta la sabiduría impregnando todo su ser; y sienta que el poder divino lo va inundando, otorgándole fuerza y firmeza.</p>
+                <p>Atraviese la Llama Trina y llegue a la cámara interna del corazón. Observe allí un trono magnífico, radiante y resplandeciente. Diríjase hacia el trono y reconózcalo como suyo. Ese trono representa todo lo que usted anhela. Sienta que le colocan sobre los hombros una capa o manto que lo envuelve. Tome asiento en el trono. Una corona de rica y rara belleza se posa suavemente sobre su cabeza. La energía de esta coronación recorre todo su ser.</p>
+                <p>Extienda la mano y acepte el bastón, el cetro, o cualquier otro símbolo de poder. Haga una pausa y sienta quién es usted en realidad. Lleve las manos hasta el corazón y experimente la energía de la Llama Trina, y la confirmación total de su ser que se irradia desde este lugar.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="meditacion">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="meditacion">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="karma">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="alineamiento">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Alineamiento de centros espirituales y canal de luz -->
+            <section id="alineamiento" class="section">
+                <h2>Alineamiento de centros espirituales y canal de luz</h2>
+                <p>Desde el centro del corazón, extienda los brazos hacia arriba y, en un flujo continuo, traiga la límpida Luz Blanca del ALTÍSIMO DIOS DEL UNIVERSO. Hágala fluir a través del Corazón de la Paloma (Espíritu Santo), de todos los centros espirituales superiores, de la luz por sobre la cabeza (Estrella del Alma), hasta alcanzar la corona de la cabeza.</p>
+                <p>Lleve esta corriente de límpida Luz Blanca hacia cada chakra, y observe como los mismos rotan en el sentido de las agujas del reloj y se activan, conectan, expanden e irradian. Observe los chakras de: La Corona, El Tercer Ojo, La Garganta, El Corazón, El Plexo Solar, El Centro Sacro, La Base de la Columna o Raíz (Centro de Vida), Las Rodillas, Los Pies, La Conexión con la Tierra (20 cm por debajo de la planta de los pies), El Cristal en el Centro de la Tierra.</p>
+                <p>Conecte la energía de luz de todos los centros y permita que la luz se cristalice, revelando el Diamante del Centro de la Tierra. Inhale y dirija la energía hacia el Canal de Luz levantando la mano y brazo derechos por sobre la cabeza. Exhale a medida que baja la mano derecha y eleva la izquierda por arriba del Canal de Luz. Lleve ambas manos nuevamente hacia el corazón, unificando y equilibrando todos los centros en uno solo. Experimente la conexión de su alma. Sienta la sonrisa interior impregnando todo su ser.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="alineamiento">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="alineamiento">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="meditacion">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="energia-manos">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Incremento de energía en las manos -->
+            <section id="energia-manos" class="section">
+                <h2>Incremento de energía en las manos</h2>
+                <p>VISUALICE UNA LUZ ROSADA RADIANTE PROVENIENTE DEL CENTRO DEL CORAZÓN, PERMITA QUE DICHA LUZ FLUYA HASTA SUS MANOS Y, MUY SUAVEMENTE, ELEVÉLA A TRAVÉS DEL LOTO (CHAKRA DE LA CORONA), HACIA EL ALTÍSIMO DIOS DEL UNIVERSO, PARA QUE SEA MAGNIFICADA MIL VECES; LUEGO DESCENDA LAS MANOS A TRAVÉS DEL LOTO, HASTA EL CENTRO DE LA GARGANTA.</p>
+                <p>A CONTINUACIÓN, VISUALICE LA LUZ AZUL RADIANTE DEL CENTRO DE LA GARGANTA. PERMITA QUE ESTA LUZ SE DERRAME EN SUS MANOS Y ÚNALA A LA LUZ ROSADA, YA MAGNIFICADA. MUY SUAVEMENTE ELEVE ESTA MEZCLA DE ENERGÍAS A TRAVÉS DEL LOTO, HACIA EL ALTÍSIMO DIOS DEL UNIVERSO, PARA QUE SEA MAGNIFICADA MIL VECES. OTRA VEZ TRAIGA LA LUZ A TRAVÉS DEL LOTO, HASTA EL CENTRO DEL TERCER OJO.</p>
+                <p>AHORA VISUALICE LA LUZ AZUL Y BLANCA RADIANTE DEL CENTRO DEL TERCER OJO. PERMITA QUE SE DERRAME EN SUS MANOS, AÑADIENDO ESTO A LA LUZ Y LA ROSADA YA MAGNIFICADAS. MUY GENTILMENTE, ELEVE ESTA MEZCLA DE ENERGÍAS A TRAVÉS DEL LOTO, HACIA EL ALTÍSIMO DIOS DEL UNIVERSO, PARA QUE SEA MAGNIFICADA MIL VECES.</p>
+                <p>LENTAMENTE TRAIGA OTRA VEZ LA ENERGÍA A TRAVÉS DEL LOTO, HASTA EL CENTRO DEL CORAZÓN Y SOSTÉNGALA ENTRE LAS MANOS. LA ENERGÍA DE LA MAGNIFIED HEALING HA SIDO CREADA Y ACTIVADA. YO SOY MAGNIFIED HEALING.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="energia-manos">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="energia-manos">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="alineamiento">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="autosanacion">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Autosanación y sanación de otros -->
+            <section id="autosanacion" class="section">
+                <h2>Autosanación y sanación de otros</h2>
+                <p>Comenzando por los centros de la cabeza (Tercer Ojo y Corona), este tratamiento dinámico y delicado manejará y controlará el sistema nervioso, armonizará el cuerpo y ayudará a lograr equilibrio. El desequilibrio y la desarmonía se producen debido a los bloqueos en el flujo de energía.</p>
+                <p>"A través del sistema nervioso fluye luz líquida, una esencia de luz que recorre todos los conductos nerviosos. La ciencia ha descubierto esta luz líquida dorada fluyendo a través de los nervios. El fluido nervioso circula a través del cuerpo. La pulsación del fluido nervioso es más potente que la sangre. Es el árbol de la vida que se autosostiene; el sistema nervioso es como una red de finos alambres portadores de mensajes e impulsos de pensamientos y sentimientos hacia todas las partes del cuerpo." ("La Ley de la Vida, Libro 1").</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="autosanacion">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="autosanacion">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="energia-manos">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="sistema-nervioso">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sensibilización y conexión del sistema nervioso -->
+            <section id="sistema-nervioso" class="section">
+                <h2>Sensibilización y conexión del sistema nervioso</h2>
+                <p>Para tratamiento a otros: De frente al paciente, indíquele que cierre los ojos y que coloque la punta de la lengua en el paladar. Coloque los pulgares sobre la frente de la persona, aplicando una presión muy suave sobre el Centro del Tercer Ojo (punto sobre el puente de la nariz, entre las dos cejas). Las manos ahuecadas, solamente las puntas de los dedos tocan la parte superior de la cabeza, los índices se juntan en el centro, sobre la Corona y los dedos restantes están separados a cada lado.</p>
+                <p>Diga en voz alta: "ESTO ES PARA SENSIBILIZAR, DESPERTAR, REINSTALAR Y CONECTAR EL SISTEMA NERVIOSO". Permita que la energía Magnified Healing fluya cuanto sea necesario para que se produzca la conexión. Respire profundamente. Levante la punta de los dedos suavemente. Haga una pausa. Levante rápidamente los pulgares.</p>
+                <p>Para autotratamiento: Cierre los ojos. Coloque la punta de la lengua en el paladar para conectar los circuitos de los cuerpos. Continue de la misma manera descrita anteriormente (tratamiento a otros), excepto que deberá invertir la colocación de las manos: los pulgares deben estar sobre la frente, con los dedos meñiques juntándose arriba, sobre la Corona, y los dedos restantes separados. Permita que la energía Magnified Healing fluya cuanto sea necesario para que se produzca la conexión. Respire profundamente. Levante la punta de los dedos suavemente. Haga una pausa. Levante rápidamente los pulgares para desconectar. En el autotratamiento, también puede usarse la sanación a distancia.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="sistema-nervioso">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="sistema-nervioso">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="autosanacion">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="cuerpo-columna">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Exploración del cuerpo y estimulación del calcio en la columna vertebral -->
+            <section id="cuerpo-columna" class="section">
+                <h2>Exploración del cuerpo y estimulación del calcio en la columna vertebral</h2>
+                <p>La columna vertebral está considerada como la principal corriente vertical del poder. Constituye nuestro Canal de Luz. Los nervios que parten de la columna vertebral hacen contacto directo con las diferentes partes del cuerpo y los desórdenes del cuerpo afectan la columna vertebral. Por lo tanto, esta debe mantenerse perfectamente sana.</p>
+                <p>Este tratamiento estimulará y redistribuirá el calcio en la columna vertebral, manteniéndola flexible, vigorosa y saludable, proporcionándonos así apoyo en todos los niveles. La energía de MAGNIFIED HEALING fluye de una mano hacia la otra, atravesando el cuerpo a nivel de los chakras, liberando las energías negativas. A medida que las manos descienden, la energía de la MAGNIFIED HEALING limpia, estimula y redistribuye el calcio en la columna, explora y sana el cuerpo y equilibra los chakras.</p>
+                <p>De pie, colóquese a la derecha del paciente. Sin tocarlo, ubique la mano izquierda a la altura de la base del cráneo, donde éste se conecta con la columna vertebral, y la mano derecha a la altura del Centro de la Garganta. Sea consciente de la conexión con los centros de la cabeza (Tercer Ojo y Corona). Lentamente baje las manos y envíe la energía de la MAGNIFIED HEALING a través del Canal de Luz (en el centro del cuerpo), para limpiarlo, estimularlo, redistribuir el calcio en la columna y explorar y sanar el cuerpo. Observe cualquier desequilibrio que existe y deténgase en esas áreas. Puede apoyar sus manos sobre la persona a la altura de los chakras o zonas necesitadas.</p>
+                <p>Al llegar al chakra de la Raíz, eleve las manos y envíe la energía liberada, por sobre la cabeza del paciente, hacia el Fuego Lavanda para su transmutación. A partir de la parte inferior del Chakra de la Raíz, complete el tratamiento en las rodillas y los centros de los pies. Nuevamente, termine elevando las manos y enviando la energía liberada, por encima de la cabeza del paciente, hacia el Fuego Lavanda para su transmutación. Respiración profundamente y lleve nuevamente las manos hacia el Corazón. UTILICE EL MISMO PROCEDIMIENTO PARA EL AUTOTRATAMIENTO.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="cuerpo-columna">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="cuerpo-columna">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="sistema-nervioso">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="sanacion-tierra">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sanación de la Tierra -->
+            <section id="sanacion-tierra" class="section">
+                <h2>Sanación de la Tierra</h2>
+                <p>Cuando usted envía la energía de MAGNIFIED HEALING a la Tierra, dicha energía afecta a todos los reinos: mineral, vegetal, animal y humano. También es muy importante la sanación de la capa de ozono y de las placas tectónicas.</p>
+                <p>Kwan Yin dice que los cataclismos a veces ocurren para establecer el equilibrio en el planeta. Esta sanación ayudará a disminuir el impacto de estos cataclismos y estimulará el despertar de más almas al reconocimiento de su unión con Dios.</p>
+                <p>Asimismo, Kwan Yin nos dice que el Equilibrio del Karma, la Preparación para la Ascensión y la activación de la Llama Trina son técnicas que pueden aplicarse también para la sanación de la Tierra. ¡La sanación de la Tierra debe llevarse a cabo DIARIAMENTE!</p>
+                <p>TRATAMIENTO: Sostenga una imagen de la Tierra entre sus manos y visualícela rotando suavemente y moviéndose hacia arriba; sus manos permanecen inmóviles. Comenzando en el Polo Norte, dirija la energía MAGNIFIED HEALING de una mano a la otra, pasando a través de la Tierra. Puede detener la Tierra si un sitio determinado de la misma necesita una mayor concentración de energía de sanación. Permanezca en dicho sitio el tiempo que sea necesario. Cuando haya completado la sanación de esa zona, permita que la Tierra vuelva a rotar muy lentamente y continúe con el tratamiento. Cuando la sanación haya terminado, la Tierra continuará su órbita. Finalice elevando las manos y enviando la energía liberada hacia el Fuego Lavanda para su transmutación.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="sanacion-tierra">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="sanacion-tierra">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="cuerpo-columna">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="karma-llama">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sanación del karma y expansión de la llama trina -->
+            <section id="karma-llama" class="section">
+                <h2>Sanación del karma y expansión de la llama trina</h2>
+                <p>Kwan Yin dice que esta sanación nos ayudará a transmutar el Karma que hemos generado consciente o inconscientemente. Ella acompañará a todos los que utilicen esta técnica. Necesitamos una acción rápida para redimir Karma de la humanidad. La sanación de karma y la preparación para la ascensión deben realizarse en conjunto.</p>
+                <p>"Solamente se puede realizar la Ascensión mediante la expansión de la llama Trina en el corazón. Cuando se asciende, la llama se traslada al centro del cuerpo. La llama Trina expande su luz a todos los electrones del cuerpo, el cual se convierte en campo de fuerza alrededor de la llama. En la ascensión los electrones se expanden transmutando, o elevando todos los niveles de baja vibración y llenando los campos de fuerza de la llama Trina."</p>
+                <p>El trabajo se hace en el chakra del corazón, ya que el karma es una consecuencia de la falta de amor.</p>
+                <p>TRATAMIENTO: (SE USA EL MISMO PARA EL AUTOTRATAMIENTO) Parece a la derecha del paciente, coloque la mano izquierda en la espalda del mismo, entre los omoplatos, tocando, y brindándole apoyo y pregúntele: ¿estás dispuesto a liberar todas tus limitaciones? La respuesta será sí. Mientras hace rotar su mano derecha siete veces en el sentido de las agujas del reloj, frente al corazón, diga en voz alta: "Esta sanación libera todas las energías negativas y la falta de Amor". Con su mano derecha solamente, eleve la energía liberada hacia la llama Lavanda. La mano izquierda permanece sobre la espalda, sirviendo de apoyo. Traiga otra vez la mano derecha hacia el Centro del Corazón y diga: "VISUALIZA LA LLAMA TRINA EN TU CORAZÓN".</p>
+                <p>Agregue: "LA ENERGÍA DEL AMOR DIVINO, LA SABIDURÍA DIVINA Y EL PODER DIVINO SE MAGNIFICAN E INTENSIFICAN, IMPREGNANDO CADA CÉLULA, CADA MOLÉCULA Y ELECTRÓN DE TU CUERPO, CONVIRTIÉNDOLO EN LUZ". Respire lenta y profundamente. Apoye las manos sobre los hombros de la persona y hágala girar de manera que ambos queden enfrentados.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="karma-llama">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="karma-llama">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="sanacion-tierra">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="ascension">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Preparación para la ascensión -->
+            <section id="ascension" class="section">
+                <h2>Preparación para la ascensión</h2>
+                <p>Coloque las manos (enfrentadas y separadas aproximadamente 20 cm) sobre el Centro de la Corona (en la Estrella del Alma), y diga en voz alta: "....(EL NOMBRE)...., YO TE RECONOZCO COMO ESPÍRITU DIVINO" (O "ALMA VIVIENTE" O "SER DE LUZ").</p>
+                <p>Retroceda un paso. Dibuje con las manos una doble espiral de luz, comenzando por los pies (sin inclinar el cuerpo). Visualice esta espiral circundando y compenetrando el cuerpo doce veces. (Al contar seis, deberá estar a la altura de la cintura). Diga en voz alta: "AL DIBUJAR LA DOBLE HÉLICE DE LUZ, LOS DOCE ANILLOS DE ADN DE TU CUERPO SON ACTIVADOS".</p>
+                <p>Termine sobre el Centro de la Corona. Con sus manos en el Centro de la Corona, diga: "PIDO QUE TUS CINCO CUERPOS SUPERIORES SEAN ACTIVADOS, INTEGRADOS, BALANCEADOS, CENTRADOS Y CONECTADOS (EN ESE ORDEN) CON EL ALTÍSIMO DIOS DEL UNIVERSO".</p>
+                <p>Permanezca con sus manos sobre la corona hasta que se complete la conexión. Tome las manos de la persona y levántelas hacia Dios mientras dicen juntos: "ALZAMOS NUESTRAS MANOS Y OFRECEMOS AL ALTÍSIMO DIOS DEL UNIVERSO TODO LO QUE SOMOS Y TODO LO QUE HEMOS CREADO JUNTOS EN AMOR, PAZ Y GRATITUD". Lleve las manos nuevamente hacia el corazón.</p>
+                <p>UTILICE EL MISMO PROCEDIMIENTO PARA LLEVAR A CABO EL AUTOTRATAMIENTO.</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="ascension">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="ascension">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="karma-llama">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" data-next="iniciacion">
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Iniciación espiritual -->
+            <section id="iniciacion" class="section">
+                <h2>Iniciación espiritual</h2>
+                <p>Kwan Yin ha dicho que ella no solamente estará presente para la iniciación, sino que ella misma la llevará a cabo.</p>
+                <p>De pie, frente al iniciado, con las manos sobre la corona o por encima de la Corona, diga en voz alta: "....(EL NOMBRE)... ERES UN CANAL DIVINO QUE RECIBE Y DA LA ENERGÍA DE MAGNIFIED HEALING DEL ALTÍSIMO DIOS DEL UNIVERSO".</p>
+                <p>Tome las manos del iniciado, la palma izquierda hacia arriba y la derecha con la palma hacia abajo, en contacto con sus propias palmas. Luego diga: "....(EL NOMBRE)... ERES UN CANAL DIVINO QUE RECIBE Y DA LA ENERGÍA DE MAGNIFIED HEALING DEL ALTÍSIMO DIOS DEL UNIVERSO".</p>
+                <p>Cruce las manos del iniciado sobre el corazón y apoye sobre ellas una de sus manos. En el momento de ungirlo, ponga una gota de aceite de lavanda en el tercer ojo del iniciado. "EN NOMBRE DE DIOS, POR EL PODER DEL ESPÍRITU SANTO SHEKINAH, POR LA AUTORIDAD DE MELCHIZEDEC, YO, KWAN YIN, TE UNJO...(nombre)... CON LA ESENCIA PURA DE LA ENERGÍA DE MAGNIFIED HEALING DEL ALTÍSIMO DIOS DEL UNIVERSO".</p>
+                <p>"QUE ASÍ SEA". CON ESTA INICIACIÓN YA ERES MAESTRO DE MAGNIFIED HEALING DEL ALTÍSIMO DIOS DEL UNIVERSO. (Esta iniciación se puede llevar a cabo a distancia trabajando igualmente con la esencia pura y el ser superior de quien será iniciado.)</p>
+                
+                <div class="audio-controls">
+                    <button class="play-btn" data-audio="iniciacion">
+                        <span class="icon">▶️</span>
+                        <span>Reproducir Audio</span>
+                    </button>
+                    <div class="progress-container" data-progress="iniciacion">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <span class="time-display">0:00 / 0:00</span>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" data-prev="ascension">
+                        <span class="icon">⬅️</span>
+                        <span>Anterior</span>
+                    </button>
+                    <button class="nav-btn" disabled>
+                        <span>Siguiente</span>
+                        <span class="icon">➡️</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>Magnified Healing - Energía Magnificada del Altísimo Dios del Universo</p>
+            <p>Una experiencia transformadora para tu camino espiritual</p>
+        </footer>
+
+        <!-- Music Visualizer -->
+        <div class="music-visualizer" id="musicVisualizer">
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+        </div>
+
+        <!-- Hidden audio elements -->
+        <audio id="backgroundMusic" loop>
+            <source src="https://assets.mixkit.co/active_storage/sfx/2906/2906-preview.mp3" type="audio/mpeg">
+            Tu navegador no soporta el elemento de audio.
+        </audio>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Theme toggle
+            const themeToggle = document.getElementById('themeToggle');
+            const body = document.body;
+            
+            // Check for saved theme preference or use default
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                body.classList.add('dark-mode');
+                themeToggle.innerHTML = '<span class="icon">☀️</span><span>Modo Claro</span>';
+            }
+            
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark-mode');
+                
+                if (body.classList.contains('dark-mode')) {
+                    localStorage.setItem('theme', 'dark');
+                    themeToggle.innerHTML = '<span class="icon">☀️</span><span>Modo Claro</span>';
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    themeToggle.innerHTML = '<span class="icon">🌙</span><span>Modo Oscuro</span>';
+                }
+            });
+            
+            // Mobile menu
+            const menuToggle = document.getElementById('menuToggle');
+            const closeMenu = document.getElementById('closeMenu');
+            const menu = document.getElementById('menu');
+            
+            menuToggle.addEventListener('click', function() {
+                menu.classList.add('active');
+            });
+            
+            closeMenu.addEventListener('click', function() {
+                menu.classList.remove('active');
+            });
+            
+            // Section navigation
+            const menuLinks = document.querySelectorAll('.menu a');
+            const sections = document.querySelectorAll('.section');
+            const navButtons = document.querySelectorAll('.nav-btn');
+            
+            // Handle menu link clicks
+            menuLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    menu.classList.remove('active');
+                    
+                    const targetSectionId = this.getAttribute('data-section');
+                    showSection(targetSectionId);
+                });
+            });
+            
+            // Handle next/prev buttons
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    if (this.disabled) return;
+                    
+                    if (this.hasAttribute('data-next')) {
+                        const nextSection = this.getAttribute('data-next');
+                        showSection(nextSection);
+                    } else if (this.hasAttribute('data-prev')) {
+                        const prevSection = this.getAttribute('data-prev');
+                        showSection(prevSection);
+                    }
+                });
+            });
+            
+            // Show specific section
+            function showSection(sectionId) {
+                // Hide all sections
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Show target section
+                const targetSection = document.getElementById(sectionId);
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                    
+                    // Scroll to section
+                    targetSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Update menu active state
+                    menuLinks.forEach(link => {
+                        if (link.getAttribute('data-section') === sectionId) {
+                            link.classList.add('active');
+                        } else {
+                            link.classList.remove('active');
+                        }
+                    });
+                    
+                    // Update navigation buttons state
+                    updateNavButtons(sectionId);
+                }
+            }
+            
+            // Update navigation buttons based on current section
+            function updateNavButtons(currentSectionId) {
+                const sectionIds = [
+                    'introduccion', 'jerarquia', 'chakras', 'karma', 'meditacion',
+                    'alineamiento', 'energia-manos', 'autosanacion', 'sistema-nervioso',
+                    'cuerpo-columna', 'sanacion-tierra', 'karma-llama', 'ascension', 'iniciacion'
+                ];
+                
+                const currentIndex = sectionIds.indexOf(currentSectionId);
+                
+                // Update previous button
+                const prevBtn = document.querySelector(`.section#${currentSectionId} .nav-btn[data-prev]`);
+                if (prevBtn) {
+                    if (currentIndex > 0) {
+                        prevBtn.removeAttribute('disabled');
+                        prevBtn.setAttribute('data-prev', sectionIds[currentIndex - 1]);
+                    } else {
+                        prevBtn.setAttribute('disabled', 'disabled');
+                    }
+                }
+                
+                // Update next button
+                const nextBtn = document.querySelector(`.section#${currentSectionId} .nav-btn[data-next]`);
+                if (nextBtn) {
+                    if (currentIndex < sectionIds.length - 1) {
+                        nextBtn.removeAttribute('disabled');
+                        nextBtn.setAttribute('data-next', sectionIds[currentIndex + 1]);
+                    } else {
+                        nextBtn.setAttribute('disabled', 'disabled');
+                    }
+                }
+            }
+            
+            // AUDIO NARRATION SYSTEM
+            const playButtons = document.querySelectorAll('.play-btn');
+            let currentSpeech = null;
+            let isSpeaking = false;
+            let currentButton = null;
+            let currentSection = null;
+            
+            // Get a warm male voice
+            function getMaleVoice() {
+                const voices = speechSynthesis.getVoices();
+                // Try to find a male voice in Spanish
+                let spanishMaleVoice = voices.find(voice => 
+                    (voice.lang.includes('es') || voice.lang.includes('ES')) && 
+                    (voice.name.toLowerCase().includes('male') || 
+                     voice.name.toLowerCase().includes('hombre') || 
+                     voice.name.toLowerCase().includes('man') || 
+                     voice.name.toLowerCase().includes('david') || 
+                     voice.name.toLowerCase().includes('jorge') || 
+                     voice.name.toLowerCase().includes('carlos'))
+                );
+                
+                // If no Spanish male voice found, try any male voice
+                if (!spanishMaleVoice) {
+                    spanishMaleVoice = voices.find(voice => 
+                        voice.name.toLowerCase().includes('male') || 
+                        voice.name.toLowerCase().includes('hombre') || 
+                        voice.name.toLowerCase().includes('man') || 
+                        voice.name.toLowerCase().includes('david') || 
+                        voice.name.toLowerCase().includes('jorge') || 
+                        voice.name.toLowerCase().includes('carlos')
+                    );
+                }
+                
+                // If still no male voice found, use the first Spanish voice
+                if (!spanishMaleVoice) {
+                    spanishMaleVoice = voices.find(voice => voice.lang.includes('es') || voice.lang.includes('ES'));
+                }
+                
+                // If still nothing, use the default voice
+                return spanishMaleVoice || voices[0];
+            }
+            
+            // Wait for voices to be loaded
+            let voicesLoaded = false;
+            speechSynthesis.onvoiceschanged = function() {
+                voicesLoaded = true;
+            };
+            
+            // Initialize voices
+            if (speechSynthesis.getVoices().length > 0) {
+                voicesLoaded = true;
+            } else {
+                // If voices aren't loaded yet, wait a bit
+                setTimeout(() => {
+                    voicesLoaded = true;
+                }, 500);
+            }
+            
+            // Play/Pause narration
+            playButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const sectionId = this.getAttribute('data-audio');
+                    const sectionElement = document.getElementById(sectionId);
+                    const textContent = getTextContent(sectionElement);
+                    
+                    // If currently speaking, stop it
+                    if (isSpeaking && currentSpeech) {
+                        speechSynthesis.cancel();
+                        resetPlayButton();
+                        return;
+                    }
+                    
+                    // If clicking the same button, just return (already handled above)
+                    if (currentButton === this && isSpeaking) {
+                        return;
+                    }
+                    
+                    // Reset any playing button
+                    resetPlayButton();
+                    
+                    // Set current button and section
+                    currentButton = this;
+                    currentSection = sectionId;
+                    
+                    // Configure speech
+                    const utterance = new SpeechSynthesisUtterance(textContent);
+                    utterance.voice = getMaleVoice();
+                    utterance.rate = 0.9; // Medium speed
+                    utterance.pitch = 1.1; // Slightly higher pitch for warmth
+                    utterance.volume = 1;
+                    
+                    // Event listeners for speech
+                    utterance.onstart = function() {
+                        isSpeaking = true;
+                        currentButton.classList.add('playing');
+                        currentButton.innerHTML = '<span class="icon">⏸️</span><span>Pausar Audio</span>';
+                    };
+                    
+                    utterance.onend = function() {
+                        isSpeaking = false;
+                        resetPlayButton();
+                    };
+                    
+                    utterance.onerror = function() {
+                        isSpeaking = false;
+                        resetPlayButton();
+                        alert('Error al reproducir el audio. Por favor, inténtelo de nuevo.');
+                    };
+                    
+                    // Start speaking
+                    speechSynthesis.speak(utterance);
+                    currentSpeech = utterance;
+                });
+            });
+            
+            // Get text content from section for speech synthesis
+            function getTextContent(sectionElement) {
+                if (!sectionElement) return "";
+                
+                // Get all paragraphs and headings
+                const elements = sectionElement.querySelectorAll('h2, p');
+                let text = "";
+                
+                elements.forEach(el => {
+                    if (el.tagName === 'H2') {
+                        text += el.textContent.replace('📖', '').trim() + ". ";
+                    } else {
+                        text += el.textContent.trim() + " ";
+                    }
+                });
+                
+                return text;
+            }
+            
+            // Reset play button to default state
+            function resetPlayButton() {
+                if (currentButton) {
+                    currentButton.classList.remove('playing');
+                    currentButton.innerHTML = '<span class="icon">▶️</span><span>Reproducir Audio</span>';
+                }
+                isSpeaking = false;
+                currentSpeech = null;
+                currentButton = null;
+            }
+            
+            // Handle progress bar click
+            const progressContainers = document.querySelectorAll('.progress-container');
+            progressContainers.forEach(container => {
+                container.addEventListener('click', function(e) {
+                    // This is just visual - we can't seek in speech synthesis
+                    const rect = container.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    const width = rect.width;
+                    const percentage = (clickX / width) * 100;
+                    
+                    const progressBar = container.querySelector('.progress-bar');
+                    progressBar.style.width = `${percentage}%`;
+                });
+            });
+            
+            // BACKGROUND MUSIC SYSTEM
+            const backgroundMusic = document.getElementById('backgroundMusic');
+            const musicToggle = document.getElementById('musicToggle');
+            const musicVisualizer = document.getElementById('musicVisualizer');
+            const musicBars = document.querySelectorAll('.music-bar');
+            let musicPlaying = false;
+            
+            // Check if user has previously enabled music
+            const savedMusic = localStorage.getItem('music');
+            if (savedMusic === 'playing') {
+                toggleBackgroundMusic();
+            }
+            
+            musicToggle.addEventListener('click', toggleBackgroundMusic);
+            
+            function toggleBackgroundMusic() {
+                if (musicPlaying) {
+                    backgroundMusic.pause();
+                    musicPlaying = false;
+                    musicToggle.classList.remove('playing');
+                    musicToggle.innerHTML = '<span class="icon">🎵</span><span>Música Off</span>';
+                    localStorage.setItem('music', 'stopped');
+                    stopVisualizerAnimation();
+                } else {
+                    backgroundMusic.volume = 0.3; // Low volume for background
+                    backgroundMusic.play().then(() => {
+                        musicPlaying = true;
+                        musicToggle.classList.add('playing');
+                        musicToggle.innerHTML = '<span class="icon">🔊</span><span>Música On</span>';
+                        localStorage.setItem('music', 'playing');
+                        startVisualizerAnimation();
+                    }).catch(error => {
+                        console.log("User didn't interact with the page yet, can't play music automatically.");
+                        alert("Para activar la música, por favor haz clic en cualquier parte de la página y luego vuelve a hacer clic en el botón de música.");
+                    });
+                }
+            }
+            
+            // Visualizer animation
+            function startVisualizerAnimation() {
+                function animate() {
+                    if (!musicPlaying) return;
+                    
+                    musicBars.forEach(bar => {
+                        const height = Math.floor(Math.random() * 30) + 5;
+                        bar.style.height = height + 'px';
+                    });
+                    
+                    requestAnimationFrame(animate);
+                }
+                
+                animate();
+            }
+            
+            function stopVisualizerAnimation() {
+                musicBars.forEach(bar => {
+                    bar.style.height = '0px';
+                });
+            }
+            
+            // If user interacts with the page, we can play music
+            document.addEventListener('click', function() {
+                // This just enables the ability to play music later
+            }, { once: true });
+            
+            // Initialize first section
+            updateNavButtons('introduccion');
+        });
+    </script>
+</body>
+</html>
+```
